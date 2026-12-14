@@ -395,7 +395,7 @@ if ('serviceWorker' in navigator) {
     }
   };
   navigator.serviceWorker.addEventListener('controllerchange', showOfflineStatus);
-  navigator.serviceWorker.register('./sw.js').then(showOfflineStatus).catch(() => {
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(showOfflineStatus).catch(() => {
     byId('device-status').textContent = 'Nur lokal';
   });
   showOfflineStatus();

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Persönliche Arbeitszeiterfassung für die Hofapotheke.">
+  <meta name="theme-color" content="#f0f1f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Hofapotheke">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Hofapotheke · Arbeitszeit</title>
+  <link rel="manifest" href="./manifest.webmanifest?v=2">
+  <link rel="icon" href="./icons/icon-192.png?v=2" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=2">
+  <link rel="stylesheet" href="./styles.css?v=2">
+  <script type="module" src="./app.mjs?v=3"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 4v4m8-4v4M4 11h16m-11 4h1m4 0h1"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="6" y="10" width="12" height="10" rx="2.5"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10m-3.5 4v2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></symbol>
+  </svg>
+
+  <main class="shell">
+    <header class="masthead">
+      <img class="brand-icon" src="./icons/icon-192.png?v=2" width="46" height="46" alt="">
+      <div class="brand">
+        <p>Hofapotheke</p>
+        <h1>Arbeitszeit</h1>
+      </div>
+      <span class="device-status">
+        <svg class="icon" aria-hidden="true"><use id="status-icon" href="#i-lock"/></svg>
+        <span id="device-status">Lokal</span>
+      </span>
+    </header>
+
+    <noscript><p class="notice">Aktiviere JavaScript, um deine Arbeitszeit zu erfassen.</p></noscript>
+    <p class="notice" id="app-error" role="alert" hidden></p>
+
+    <section class="overview" aria-label="Monatsübersicht">
+      <nav class="period" aria-label="Monatswechsel">
+        <button id="previous-month" class="icon-button period-arrow" type="button" aria-label="Vorheriger Monat">
+          <svg class="icon" aria-hidden="true"><use href="#i-left"/></svg>
+        </button>
+        <button id="open-month" class="period-title" type="button" aria-haspopup="dialog" aria-label="Monat und Jahr auswählen">
+          <span id="month-label">Monat</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+        </button>
+        <button id="next-month" class="icon-button period-arrow" type="button" aria-label="Nächster Monat">
+          <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg>
+        </button>
+      </nav>
+
+      <div class="summary" aria-live="polite" aria-atomic="true">
+        <div class="metrics">
+          <div class="metric">
+            <p class="metric-label">Gesamtarbeitszeit</p>
+            <p id="total-work" class="metric-value" aria-label="0 Stunden und 0 Minuten">0<small> h</small> 00<small> min</small></p>
+          </div>
+          <div class="metric">
+            <p class="metric-label">Gesamtverdienst</p>
+            <p id="total-pay" class="metric-value">0,00<small> €</small></p>
+          </div>
+        </div>
+        <div class="summary-footer">
+          <span><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span id="total-days">0 Arbeitstage</span></span>
+          <span>15,00 € / Std.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="shift-section" aria-labelledby="shifts-heading">
+      <h2 id="shifts-heading">Schichten</h2>
+      <div id="empty-state" class="empty-state" hidden>
+        <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></div>
+        <p class="empty-title">Keine Schichten in diesem Monat</p>
+        <p>Tippe unten, um eine Schicht einzutragen.</p>
+      </div>
+      <ul class="shift-list" id="shift-list" hidden></ul>
+    </section>
+
+    <section class="backup" aria-labelledby="backup-heading">
+      <div class="backup-heading">
+        <h2 id="backup-heading">Datensicherung</h2>
+        <p>Alle Monate</p>
+      </div>
+      <div class="backup-actions">
+        <button class="secondary-button" id="export-csv" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-export"/></svg>CSV</button>
+        <button class="secondary-button" id="export-json" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-export"/></svg>JSON</button>
+        <button class="secondary-button" id="import-json" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importieren</button>
+        <input id="import-file" type="file" accept=".json,application/json" hidden>
+      </div>
+    </section>
+  </main>
+
+  <div class="dock">
+    <p class="toast" id="toast" role="status"></p>
+    <button class="primary-button add-button" id="add-shift" type="button" aria-haspopup="dialog" disabled>
+      <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Schicht hinzufügen
+    </button>
+  </div>
+
+  <dialog id="shift-dialog" class="sheet" aria-labelledby="shift-dialog-heading">
+    <div class="sheet-inner">
+      <header class="sheet-header">
+        <h2 id="shift-dialog-heading">Schicht hinzufügen</h2>
+        <button class="icon-button" type="button" data-close aria-label="Schließen"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </header>
+      <form id="shift-form">
+        <div class="form-fields">
+          <label for="work-date">Arbeitsdatum</label>
+          <input id="work-date" name="date" type="date" autocomplete="off" min="0001-01-01" max="9999-12-31" required>
+          <div class="time-fields">
+            <div>
+              <label for="work-start">Beginn</label>
+              <input id="work-start" name="start" type="time" required>
+            </div>
+            <div>
+              <label for="work-end">Ende</label>
+              <input id="work-end" name="end" type="time" required>
+            </div>
+          </div>
+          <label for="work-break">Pause in Minuten <span>(optional)</span></label>
+          <input id="work-break" name="breakMinutes" type="number" inputmode="numeric" min="0" max="1439" step="1" placeholder="0">
+        </div>
+        <div class="form-preview" id="shift-preview" aria-live="polite" hidden>
+          <div><p>Arbeitszeit</p><strong id="preview-duration"></strong></div>
+          <div><p>Verdienst</p><strong id="preview-pay"></strong></div>
+          <p id="preview-overnight" hidden>Das Arbeitsende liegt am Folgetag.</p>
+        </div>
+        <p class="form-error" id="shift-error" role="alert" hidden></p>
+        <button id="save-shift" class="primary-button full-width" type="submit">Schicht speichern</button>
+        <button id="delete-shift" class="text-button destructive full-width" type="button" hidden>Schicht löschen</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="month-dialog" class="sheet" aria-labelledby="month-dialog-heading">
+    <div class="sheet-inner">
+      <header class="sheet-header">
+        <h2 id="month-dialog-heading">Monat auswählen</h2>
+        <button class="icon-button" type="button" data-close aria-label="Schließen"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </header>
+      <div class="year-picker">
+        <button id="previous-year" class="icon-button" type="button" aria-label="Vorheriges Jahr"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
+        <input id="picker-year" type="number" inputmode="numeric" min="1" max="9999" step="1" aria-label="Jahr">
+        <button id="next-year" class="icon-button" type="button" aria-label="Nächstes Jahr"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
+      <div id="months-grid" class="months-grid"></div>
+      <button id="current-month" class="text-button full-width" type="button">Zum aktuellen Monat</button>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="sheet" aria-labelledby="confirm-title" aria-describedby="confirm-description">
+    <div class="sheet-inner">
+      <header class="sheet-header"><h2 id="confirm-title"></h2></header>
+      <p class="confirm-description" id="confirm-description"></p>
+      <form method="dialog" class="confirm-actions">
+        <button class="secondary-button" value="cancel" autofocus>Abbrechen</button>
+        <button id="confirm-action" class="primary-button" value="confirm">Bestätigen</button>
+      </form>
+    </div>
+  </dialog>
+</body>
+</html>

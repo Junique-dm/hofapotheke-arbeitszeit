@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 const root = new URL('../', import.meta.url);
 const files = [
   ['index.html', 'text/html; charset=utf-8'],
+  ['aktuell.html', 'text/html; charset=utf-8'],
   ['styles.css', 'text/css; charset=utf-8'],
   ['app.mjs', 'text/javascript; charset=utf-8'],
   ['model.mjs', 'text/javascript; charset=utf-8'],

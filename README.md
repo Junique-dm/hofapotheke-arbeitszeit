@@ -12,7 +12,7 @@ Entpacke das ZIP vollständig und starte bei installiertem Node.js die Datei `Vo
 2. Wähle im Repository unter **Settings → Pages → Build and deployment** die Option **Deploy from a branch**, dann **main** und **/ (root)**. Speichere die Einstellung.
 3. Öffne die dort angezeigte Website über HTTPS, normalerweise unter `https://<konto>.github.io/<repository>/`. Die App verarbeitet Arbeitseinträge lokal. Persönliche Exportdateien gehören in deine Dateien-App und bleiben aus dem öffentlichen Repository heraus.
 
-Bei einer späteren Änderung an App-Dateien die Cache-Version in `sw.js` erhöhen. Damit eine neue Version offline aktiv wird, die geöffneten App-Fenster schließen und die App über das Netz erneut öffnen.
+Bei einer späteren Änderung an App-Dateien die Cache-Version in `sw.js` erhöhen. Die App übernimmt Aktualisierungen beim Öffnen mit Internetverbindung. Falls ein älterer Browser-Cache noch das frühere Design zeigt, öffne die direkte App-Seite `aktuell.html` unter derselben HTTPS-Adresse.
 
 [GitHub-Dokumentation zur Veröffentlichung](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 

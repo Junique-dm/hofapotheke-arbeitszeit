@@ -1,17 +1,20 @@
 const scope = new URL(self.registration.scope);
 const cachePrefix = `hofapotheke-arbeitszeit|${scope.pathname}|`;
-const cacheName = `${cachePrefix}v1`;
+const cacheName = `${cachePrefix}v2`;
 const shell = new URL('index.html', scope).href;
 const assets = [
-  'index.html', 'styles.css', 'app.mjs', 'model.mjs', 'storage.mjs', 'manifest.webmanifest',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable.png', 'icons/apple-touch-icon.png'
+  'index.html', 'styles.css?v=2', 'app.mjs', 'model.mjs', 'storage.mjs', 'manifest.webmanifest?v=2',
+  'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2', 'icons/icon-maskable.png?v=2', 'icons/apple-touch-icon.png?v=2'
 ].map(path => new URL(path, scope).href);
 const assetUrls = new Set(assets);
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll(assets.map(url => new Request(url, { cache: 'reload' })))
-  ));
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    await cache.addAll(assets.map(url => new Request(url, { cache: 'reload' })));
+    // This release changes the visual assets without changing the app or database modules.
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
